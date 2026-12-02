@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getDiceToRoll } from "./store";
+import { getDiceToRoll, useDiceControlsStore } from "./store";
 import { keepLabel, keepOptions, useSettingsStore } from "../settings/store";
 import { Dice } from "../types/Dice";
 import { Die } from "../types/Die";
@@ -46,5 +46,17 @@ describe("keep names", () => {
   it("puts the worse option first", () => {
     expect(keepOptions("BOON").map((o) => o.label)).toEqual(["Bane", "Boon"]);
     expect(keepOptions("ADVANTAGE").map((o) => o.label)).toEqual(["Dis", "Adv"]);
+  });
+});
+
+describe("Count toggled off and on", () => {
+  it("keeps the rule that was switched off", () => {
+    const { setDiceCount } = useDiceControlsStore.getState();
+    setDiceCount({ op: "<=", target: 12 });
+    setDiceCount(null);
+    expect(useDiceControlsStore.getState().lastDiceCount).toEqual({ op: "<=", target: 12 });
+    // Switching off again with nothing on doesn't forget it
+    setDiceCount(null);
+    expect(useDiceControlsStore.getState().lastDiceCount).toEqual({ op: "<=", target: 12 });
   });
 });

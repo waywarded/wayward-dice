@@ -55,6 +55,8 @@ interface DiceControlsState {
   diceAdvantageCount: number;
   /** Count the dice that meet this rule instead of adding them up (Vaesen pools) */
   diceCount: CountRule | null;
+  /** The rule last switched off, so turning Count back on restores it (e.g. a staged "≤ 12") */
+  lastDiceCount: CountRule | null;
   diceHidden: boolean;
   diceRollPressTime: number | null;
   fairnessTesterOpen: boolean;
@@ -89,6 +91,7 @@ export const useDiceControlsStore = create<DiceControlsState>()(
     diceAdvantage: null,
     diceAdvantageCount: 1,
     diceCount: null,
+    lastDiceCount: null,
     diceHidden: false,
     diceRollPressTime: null,
     fairnessTesterOpen: false,
@@ -166,6 +169,9 @@ export const useDiceControlsStore = create<DiceControlsState>()(
     },
     setDiceCount(count) {
       set((state) => {
+        if (!count && state.diceCount) {
+          state.lastDiceCount = state.diceCount;
+        }
         state.diceCount = count;
         // Counted dice have no bonus; a keep is fine (a boon against a target counts the kept die)
         if (count) {

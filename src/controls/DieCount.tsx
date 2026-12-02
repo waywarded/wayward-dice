@@ -21,9 +21,12 @@ const OPS: { value: CountRule["op"]; label: string }[] = [
 /** Count the dice that meet a rule (e.g. Vaesen: each 6 is a success) instead of adding them up */
 export function DieCount({
   count,
+  restore,
   onChange,
 }: {
   count: CountRule | null;
+  /** The rule Count turns back on with */
+  restore: CountRule;
   onChange: (count: CountRule | null) => void;
 }) {
   return (
@@ -32,7 +35,7 @@ export function DieCount({
         value="count"
         size="small"
         selected={count !== null}
-        onChange={() => onChange(count ? null : { op: ">=", target: 6 })}
+        onChange={() => onChange(count ? null : restore)}
         sx={{ flexShrink: 0 }}
       >
         Count

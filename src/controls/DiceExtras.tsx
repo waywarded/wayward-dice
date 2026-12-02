@@ -9,6 +9,7 @@ import Tooltip from "@mui/material/Tooltip";
 import { DieBonus } from "./DieBonus";
 import { DieAdvantage } from "./DieAdvantage";
 import { DieCount } from "./DieCount";
+import { CountRule } from "../types/Dice";
 import { useDiceControlsStore } from "./store";
 import { useDiceRollStore } from "../dice/store";
 import { useSettingsStore } from "../settings/store";
@@ -24,6 +25,9 @@ export function DiceExtras() {
   const room = useSettingsStore((state) => state.room);
   const diceCount = useDiceControlsStore((state) => state.diceCount);
   const setDiceCount = useDiceControlsStore((state) => state.setDiceCount);
+  const lastDiceCount = useDiceControlsStore((state) => state.lastDiceCount);
+  // Back to the rule just switched off (e.g. a staged "≤ 12"), else count sixes
+  const restoreCount: CountRule = lastDiceCount ?? { op: ">=", target: 6 };
 
   const clearRoll = useDiceRollStore((state) => state.clearRoll);
   const roll = useDiceRollStore((state) => state.roll);
@@ -128,6 +132,7 @@ export function DiceExtras() {
           <Divider variant="middle" />
           <DieCount
             count={diceCount}
+            restore={restoreCount}
             onChange={(count) => {
               setDiceCount(count);
               clearRollIfNeeded();
